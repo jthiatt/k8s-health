@@ -66,6 +66,16 @@ tests:
     asserts:
       - matchRegex: {path: 'data["checks.json"]', pattern: '(?s)"prometheus": \{\s*"checks": \[\s*\{\s*"kind": "deployment",\s*"selector": "app.kubernetes.io/component=prometheus-operator"'}
       - matchRegex: {path: 'data["checks.json"]', pattern: '(?s)"min": \{\s*"alertmanager_config_last_reload_successful": 1'}
+  - it: keeps kube-state-metrics and node-exporter out of the Prometheus profiles (they'd make Prometheus look installed)
+    asserts:
+      - notMatchRegex: {path: 'data["checks.json"]', pattern: '(?s)"prometheus": \{\s*"checks": \[[^\]]*kube-state-metrics'}
+      - notMatchRegex: {path: 'data["checks.json"]', pattern: '(?s)"prometheus": \{\s*"checks": \[[^\]]*node-exporter'}
+      - matchRegex: {path: 'data["checks.json"]', pattern: '(?s)"kube-state-metrics": \{\s*"checks": \[\s*\{\s*"kind": "deployment",\s*"selector": "app.kubernetes.io/name=kube-state-metrics"\s*\}\s*\],\s*"mode": "auto"'}
+      - matchRegex: {path: 'data["checks.json"]', pattern: '(?s)"node-exporter": \{\s*"checks": \[\s*\{\s*"kind": "daemonset",\s*"selector": "app.kubernetes.io/name=prometheus-node-exporter"\s*\}\s*\],\s*"mode": "auto"'}
+  - it: includes the prometheus-server profile for the community chart
+    asserts:
+      - matchRegex: {path: 'data["checks.json"]', pattern: '(?s)"prometheus-server": \{\s*"checks": \[\s*\{\s*"kind": "deployment",\s*"selector": "app.kubernetes.io/name=prometheus,app.kubernetes.io/component=server"'}
+      - matchRegex: {path: 'data["checks.json"]', pattern: '(?s)"prometheus-server": \{.*?"port": 9090,\s*"selector": "app.kubernetes.io/name=prometheus,app.kubernetes.io/component=server"'}
   - it: includes the Envoy Gateway profile, with proxy scrapes optional until a Gateway exists
     asserts:
       - matchRegex: {path: 'data["checks.json"]', pattern: '(?s)"envoy-gateway": \{\s*"checks": \[.*?"name": "envoy-gateway".*?\],\s*"mode": "auto"'}

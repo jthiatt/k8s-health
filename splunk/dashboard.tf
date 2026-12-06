@@ -218,8 +218,8 @@ resource "signalfx_time_chart" "cert_days_left" {
 resource "signalfx_time_chart" "prometheus_failures" {
   name         = "Prometheus rule failures and Alertmanager notification failures /s"
   program_text = <<-EOF
-    data('prometheus_rule_evaluation_failures_total', filter=filter('service', 'prometheus'), rollup='rate').sum(by=['cluster']).publish('rule failures')
-    data('alertmanager_notifications_failed_total', filter=filter('service', 'prometheus'), rollup='rate').sum(by=['cluster', 'integration']).publish('notification failures')
+    data('prometheus_rule_evaluation_failures_total', filter=filter('service', 'prometheus', 'prometheus-server'), rollup='rate').sum(by=['cluster']).publish('rule failures')
+    data('alertmanager_notifications_failed_total', filter=filter('service', 'prometheus', 'prometheus-server'), rollup='rate').sum(by=['cluster', 'integration']).publish('notification failures')
   EOF
   plot_type    = "LineChart"
 }
