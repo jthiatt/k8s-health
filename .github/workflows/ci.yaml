@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.15"
       - run: pip install -r requirements-dev.txt
       # Each component must keep at least 90% line coverage on its own (fail_under in pyproject.toml).
       - name: Agent tests and coverage
