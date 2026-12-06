@@ -182,8 +182,6 @@ agent:
         - {kind: deployment, selector: app.kubernetes.io/component=prometheus-operator}
         - {kind: statefulset, selector: 'app.kubernetes.io/name=prometheus,app.kubernetes.io/managed-by=prometheus-operator'}
         - {kind: statefulset, selector: 'app.kubernetes.io/name=alertmanager,app.kubernetes.io/managed-by=prometheus-operator'}
-        - {kind: deployment, selector: app.kubernetes.io/name=kube-state-metrics}
-        - {kind: daemonset, selector: app.kubernetes.io/name=prometheus-node-exporter}
       metricsChecks:
         - metrics: {selector: 'app.kubernetes.io/name=prometheus,app.kubernetes.io/managed-by=prometheus-operator', port: 9090}
           forward: [prometheus_tsdb_head_series, prometheus_notifications_alertmanagers_discovered]
@@ -286,6 +284,33 @@ agent:
         - metrics: {namespace: linkerd, selector: linkerd.io/control-plane-component=identity, port: 9990}
           forward: [issuer_cert_ttl_seconds]
           min: {issuer_cert_ttl_seconds: 0}  # expired issuer: new proxies can't get an identity
+
+    # The community prometheus chart (prometheus-community/prometheus): a plain Deployment, no Operator.
+    prometheus-server:
+      enabled: auto
+      metrics: true
+      checks:
+        - {kind: deployment, selector: 'app.kubernetes.io/name=prometheus,app.kubernetes.io/component=server'}
+      metricsChecks:
+        - metrics: {selector: 'app.kubernetes.io/name=prometheus,app.kubernetes.io/component=server', port: 9090}
+          forward: [prometheus_tsdb_head_series, prometheus_notifications_alertmanagers_discovered]
+          aggregate:
+            prometheus_rule_evaluation_failures_total: []
+            prometheus_notifications_errors_total: []
+            prometheus_notifications_dropped_total: []
+          min: {prometheus_config_last_reload_successful: 1}
+
+    # Installed by both Prometheus charts, and by other stacks, so each is its own profile: in a Prometheus
+    # profile they'd make it count as installed wherever they run.
+    kube-state-metrics:
+      enabled: auto
+      checks:
+        - {kind: deployment, selector: app.kubernetes.io/name=kube-state-metrics}
+
+    node-exporter:
+      enabled: auto
+      checks:
+        - {kind: daemonset, selector: app.kubernetes.io/name=prometheus-node-exporter}
 
     metrics-server:
       enabled: auto
