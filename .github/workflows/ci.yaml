@@ -82,7 +82,7 @@ jobs:
         working-directory: splunk
     steps:
       - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@v4
       - run: terraform fmt -check -recursive -diff
       - run: terraform init -backend=false && terraform validate
       - uses: terraform-linters/setup-tflint@v6
